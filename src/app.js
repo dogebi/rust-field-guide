@@ -24,6 +24,26 @@
     }
   })();
 
+  /* --------------------------------------------------------------- theme */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const paintTheme = (mode) => {
+    const dark = mode === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    if (!themeBtn) return;
+    themeBtn.setAttribute('aria-pressed', String(dark));
+    themeBtn.textContent = dark ? '라이트' : '다크';
+    themeBtn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  };
+  paintTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { store.setItem('rfg.theme', next); } catch (e) {}
+      paintTheme(next);
+    });
+  }
+
   const todayISO = () => {
     const d = new Date();
     const off = d.getTimezoneOffset();

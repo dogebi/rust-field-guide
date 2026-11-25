@@ -10,6 +10,15 @@
 <meta property="og:description" content="the book 111페이지를 90단위로 쪼개 진행률·오늘의 분량·소유권 랩·퀴즈로 읽는 학습 도구.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fbfaf6'/%3E%3Ctext x='4' y='23' font-family='Georgia,serif' font-size='20' fill='%23a8401b'%3ER%3C/text%3E%3C/svg%3E">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('rfg.theme');
+      var mode = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = mode;
+    } catch (e) {}
+  })();
+</script>
 <style>/*__CSS__*/</style>
 </head>
 <body>
@@ -17,7 +26,10 @@
 
   <header class="masthead">
     <div>
-      <span class="kicker">The Rust Book · __PAGES__ pages · __UNITS__ units</span>
+      <div class="mast-top">
+        <span class="kicker">The Rust Book · __PAGES__ pages · __UNITS__ units</span>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">다크</button>
+      </div>
       <h1>Rust <em>필드 가이드</em></h1>
       <p class="lede">공식 책을 읽는 순서 그대로, __UNITS__개 단위로 나눠 진도를 남기고,
         소유권 규칙은 한 줄씩 실행해 보며 익히는 개인 학습 도구입니다.</p>

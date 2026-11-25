@@ -31,7 +31,7 @@ tools/fetch_book.py   # 책 구조 수집 → data/book.json (네트워크 1회)
 tools/build.py        # data + src/* → index.html (단일 파일)
 tools/deploy_pages.py # index.html → dogebi.github.io/rust-field-guide/
 src/template.html     # 마크업 (플레이스홀더)
-src/style.css         # 라이트 테마, 외부 폰트/이미지 없음
+src/style.css         # 라이트/다크 테마, 외부 폰트/이미지 없음
 src/app.js            # 진도·계획·소유권 랩·퀴즈 (프레임워크 없음)
 data/book.json        # 111페이지 구조 + 분량
 index.html            # 빌드 산출물 (커밋됨, Pages가 이 파일을 서빙)
@@ -73,7 +73,8 @@ python3 tools/deploy_pages.py --dry-run # 무엇이 바뀌는지 확인
 ## 설계 메모
 
 - **단일 HTML**: 서버·번들러·CDN 없이 배포와 오프라인 열람이 모두 되도록.
-- **라이트 테마, 그림자·그라디언트 없음**: 종이 느낌의 배경과 괘선, 세리프 제목.
+- **라이트/다크 테마, 그림자·그라디언트 없음**: 종이 느낌의 배경과 괘선, 세리프 제목.
+  첫 방문은 시스템 설정을 따르고, 머리줄의 `다크/라이트` 버튼으로 바꾸면 `localStorage`에 저장됩니다.
 - **데이터 우선**: 목차는 toc.html에서, 분량은 print.html에서 계산합니다.
   책이 개정되면 `fetch_book.py`만 다시 돌리면 됩니다.
 - **진도는 로컬**: 계정도 DB도 없습니다. 기기 간 동기화는 지원하지 않습니다.
