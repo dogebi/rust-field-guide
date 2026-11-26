@@ -1,0 +1,602 @@
+{
+ "meta": {
+  "title": "Rustフィールドガイド — the bookを読む自分だけのループ",
+  "description": "The Rust Programming Language（111ページ、89単元）を1日のペースで読み、所有権を段階ごとに実験し、クイズで確認する個人学習ツール。",
+  "ogTitle": "Rustフィールドガイド",
+  "ogDescription": "the book の111ページを89単元に分け、進捗・今日の分量・所有権ラボ・クイズで読み進める学習ツール。"
+ },
+ "ui": {
+  "theme.toDark": "ダーク",
+  "theme.toLight": "ライト",
+  "theme.toDarkAria": "ダークモードに切り替え",
+  "theme.toLightAria": "ライトモードに切り替え",
+  "kicker": "The Rust Book · __PAGES__ ページ · __UNITS__ 単元",
+  "h1": "Rust <em>フィールドガイド</em>",
+  "lede": "公式の本を読む順序そのままに、__UNITS__個の単元に分けて進捗を残し、所有権の規則は一行ずつ実行しながら身につける個人学習ツールです。",
+  "gauge.progress": "進捗",
+  "gauge.left": "残り時間",
+  "gauge.eta": "完了予想",
+  "gauge.progressSub": "{0} / {1} 単元",
+  "gauge.leftSub": "残り {0} 分",
+  "gauge.etaSub": "1日 {0} 分基準",
+  "pace.title": "学習ペース",
+  "pace.label": "1日に読む量",
+  "pace.value": "{0} 分",
+  "pace.aria": "1日の学習量（分）",
+  "pace.note": "本全体は約 __HOURS__ 時間分です。ペースを変えると今日の分量と完了予想日が再計算されます。",
+  "search.title": "検索",
+  "search.placeholder": "章・節のタイトルを検索   ( / )",
+  "search.aria": "目次検索",
+  "search.note": "チェック状態はこのブラウザ（localStorage）にのみ保存されます。サーバーには送信しません。",
+  "toc.title": "目次 · __CHAPTERS__ 章 / __UNITS__ 単元",
+  "today.title": "今日の学習",
+  "today.note": "ペースに合わせて自動計算",
+  "today.empty": "<b>すべての単元を読み終えました。</b>復習は各章のリンクから戻ってください。",
+  "today.whole": "本文全体",
+  "rail.read": "本文を読む",
+  "rail.openTitle": "本で開く",
+  "rail.minutes": "{0}m ↗",
+  "plan.title": "計画",
+  "plan.volume": "読む分量",
+  "plan.volumeValue": "__PAGES__ ページ · __WORDS__ 語",
+  "plan.units": "単元",
+  "plan.unitsValue": "__UNITS__個（章・付録 __CHAPTERS__個）",
+  "plan.total": "総分量",
+  "plan.totalValue": "__HOURS__ 時間",
+  "plan.pace": "1日",
+  "plan.note": "チェックは読んだ単元にのみ。残りの単元は順番に翌日へ繰り越されます。進捗は目次の章別バーでも表示されます。",
+  "plan.reset": "進捗をリセット",
+  "lab.title": "所有権ラボ",
+  "lab.note": "8シナリオ · 段階ごとの状態",
+  "lab.codeAria": "サンプルコード",
+  "lab.tabsAria": "所有権シナリオ",
+  "lab.scenario": "シナリオ",
+  "lab.vars": "変数の状態",
+  "lab.prev": "前へ",
+  "lab.next": "次の段階",
+  "lab.footnote": "コンパイラのエラー文言は実際の rustc の形式を参考に再構成しました。本の説明を置き換えるものではなく、手で追いかけるための補助です。",
+  "quiz.title": "セルフチェック",
+  "quiz.score": "{0} / {1} 正解",
+  "quiz.scorePartial": "{0} / {1} 正解 · {2}問回答",
+  "quiz.right": "正解。",
+  "quiz.wrong": "不正解。",
+  "quiz.note": "問題は本の章を読んだ後に自分で確認できるよう作りました。間違えても記録が残るだけで、もう一度解くには進捗をリセットしてください。",
+  "about.title": "このプロジェクトについて",
+  "about.note": "not a replacement",
+  "about.body": "<b>Rust フィールドガイド</b>は<a href=\"https://doc.rust-lang.org/book/\" target=\"_blank\" rel=\"noopener\">The Rust Programming Language</a>を読む人のための個人用進捗管理ツールです。本の本文は複製しません。目次・ページ数・分量だけを計測して計画を立て、各単元は公式ページにリンクします。",
+  "about.list": "<li><b>__UNITS__単元</b> — toc.html の実際の目次をそのまま使います（章・付録 __CHAPTERS__個、前書き部分を含む）。</li><li><b>分量の推定</b> — ページごとの散文の単語数とコード行数で計算します（散文 220wpm、コード 1分6行）。</li><li><b>所有権ラボ</b> — 移動・clone・Copy・共有/可変借用・NLL・スライス・関数引数を8つのシナリオで追跡します。</li><li><b>セルフチェック</b> — 12問。正解と解説はその場で表示されます。</li><li><b>オフライン</b> — 実行時にネットワーク要求はありません。進捗はブラウザにのみ保存されます。</li>",
+  "foot.left": "Rust フィールドガイド · © {0} dogebi · 学習用非公式ツール",
+  "foot.right": "本の本文は<a href=\"https://doc.rust-lang.org/book/\" target=\"_blank\" rel=\"noopener\">doc.rust-lang.org</a>で読んでください。",
+  "noscript": "このツールは進捗計算に JavaScript を使用します。目次は<a href=\"https://doc.rust-lang.org/book/\">公式の本</a>で確認できます。",
+  "confirmReset": "進捗とクイズの記録をすべて消去します。続けますか？"
+ },
+ "lab": [
+  {
+   "id": "move",
+   "tab": "移動",
+   "title": "代入はコピーではなく移動",
+   "code": [
+    "fn main() {",
+    "    let s1 = String::from(\"ferris\");",
+    "    let s2 = s1;",
+    "    println!(\"{}\", s1);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s1 がヒープ上の \"ferris\" を所有しています。スタックにはポインタ・長さ・容量だけがあり、実際のバイト列はヒープにあります。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "所有"
+      }
+     ]
+    },
+    {
+     "note": "let s2 = s1; は移動です。所有権が s2 に移り、s1 は無効になります。ヒープのデータはコピーされません。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "移動済み"
+      },
+      {
+       "name": "s2",
+       "tag": "所有"
+      }
+     ]
+    },
+    {
+     "note": "無効になった s1 を読もうとしました。コンパイラはこの時点で止めます。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "移動済み"
+      },
+      {
+       "name": "s2",
+       "tag": "所有"
+      }
+     ],
+     "error": "error[E0382]: borrow of moved value: `s1`\n  --> src/main.rs:4:20\n   |\n2  |     let s1 = String::from(\"ferris\");\n   |         -- move occurs because `s1` has type `String`\n3  |     let s2 = s1;\n   |              -- value moved here\n4  |     println!(\"{}\", s1);\n   |                    ^^ value borrowed here after move"
+    },
+    {
+     "note": "解決策は2つ：s1.clone() でヒープまでコピーするか、s2 に &s1 を渡して借用させます。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "移動済み"
+      },
+      {
+       "name": "s2",
+       "tag": "所有"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clone",
+   "tab": "clone",
+   "title": "明示的なディープコピー",
+   "code": [
+    "fn main() {",
+    "    let s1 = String::from(\"ferris\");",
+    "    let s2 = s1.clone();",
+    "    println!(\"{} {}\", s1, s2);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s1 がヒープのバッファを所有しています。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "所有"
+      }
+     ]
+    },
+    {
+     "note": "clone() はヒープのデータを新しく確保してコピーします。これで所有者が2つ、コストも2つです。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "所有"
+      },
+      {
+       "name": "s2",
+       "tag": "所有"
+      }
+     ]
+    },
+    {
+     "note": "どちらも有効なので両方読めます。コピーのコストを支払ったからこそできることです。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "copy",
+   "tab": "Copy",
+   "title": "スタックの値はコピーされる",
+   "code": [
+    "fn main() {",
+    "    let x = 5;",
+    "    let y = x;",
+    "    println!(\"{} {}\", x, y);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "i32 は Copy トレイトを実装しています。ヒープ資源がないため、ビット単位のコピーで十分です。",
+     "vars": [
+      {
+       "name": "x",
+       "tag": "コピー可"
+      }
+     ]
+    },
+    {
+     "note": "代入後も x は有効です。移動ではなくコピーだからです。",
+     "vars": [
+      {
+       "name": "x",
+       "tag": "コピー可"
+      },
+      {
+       "name": "y",
+       "tag": "コピー可"
+      }
+     ]
+    },
+    {
+     "note": "String で同じコードを書くと移動になり、x は使えません。違いはヒープを所有するかどうかです。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "shared",
+   "tab": "共有借用",
+   "title": "読み取り参照は複数可",
+   "code": [
+    "fn main() {",
+    "    let s = String::from(\"ferris\");",
+    "    let a = &s;",
+    "    let b = &s;",
+    "    println!(\"{} {}\", a, b);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s が所有しています。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有"
+      }
+     ]
+    },
+    {
+     "note": "&s は所有権を渡さずに借用します。読み取り専用の参照です。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有"
+      },
+      {
+       "name": "a",
+       "tag": "共有 &"
+      }
+     ]
+    },
+    {
+     "note": "共有参照は同時に複数あっても安全です。誰も値を変更しないからです。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有"
+      },
+      {
+       "name": "a",
+       "tag": "共有 &"
+      },
+      {
+       "name": "b",
+       "tag": "共有 &"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conflict",
+   "tab": "衝突",
+   "title": "可変参照と共有参照の共存は禁止",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"ferris\");",
+    "    let r1 = &mut s;",
+    "    let r2 = &s;",
+    "    println!(\"{} {}\", r1, r2);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "可変で宣言したので &mut s が可能です。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有 (mut)"
+      }
+     ]
+    },
+    {
+     "note": "r1 が s を可変で借用します。その間、s は誰も読めません。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "借用中"
+      },
+      {
+       "name": "r1",
+       "tag": "可変 &mut"
+      }
+     ]
+    },
+    {
+     "note": "可変借用が生きているのに共有借用を試みました。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "借用中"
+      },
+      {
+       "name": "r1",
+       "tag": "可変 &mut"
+      },
+      {
+       "name": "r2",
+       "tag": "共有 &"
+      }
+     ],
+     "error": "error[E0502]: cannot borrow `s` as immutable because it is also borrowed as mutable\n  --> src/main.rs:4:14\n   |\n3  |     let r1 = &mut s;\n   |              ------ mutable borrow occurs here\n4  |     let r2 = &s;\n   |              ^^ immutable borrow occurs here\n5  |     println!(\"{} {}\", r1, r2);\n   |                       -- mutable borrow later used here"
+    },
+    {
+     "note": "解決：r1 を最後に使った後に r2 を作るか、2つの参照を同時に生かさないよう順序を変えます。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "nll",
+   "tab": "NLL",
+   "title": "借用は最後の使用で終わる",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"ferris\");",
+    "    let r = &s;",
+    "    println!(\"{}\", r);",
+    "    s.push_str(\"!\");",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "r が s を共有借用します。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有 (mut)"
+      },
+      {
+       "name": "r",
+       "tag": "共有 &"
+      }
+     ]
+    },
+    {
+     "note": "r の最後の使用です。この行以降、借用は終わったとコンパイラは見なします（non-lexical lifetimes）。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有 (mut)"
+      },
+      {
+       "name": "r",
+       "tag": "共有 &"
+      }
+     ]
+    },
+    {
+     "note": "借用が終わったので可変変更が許されます。以前のレキシカルな寿命規則ではこのコードは拒否されました。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有 (mut)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slice",
+   "tab": "スライス",
+   "title": "スライスは元を借用する",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"hello world\");",
+    "    let w = &s[0..5];",
+    "    s.clear();",
+    "    println!(\"{}\", w);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "w は &str スライスで、s のバイト列を借用します。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有 (mut)"
+      },
+      {
+       "name": "w",
+       "tag": "共有 &str"
+      }
+     ]
+    },
+    {
+     "note": "clear() は s を可変で借用する必要があります。w がまだ生きているため衝突します。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "借用中"
+      },
+      {
+       "name": "w",
+       "tag": "共有 &str"
+      }
+     ],
+     "error": "error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable\n  --> src/main.rs:4:5\n   |\n3  |     let w = &s[0..5];\n   |              - immutable borrow occurs here\n4  |     s.clear();\n   |     ^^^^^^^ mutable borrow occurs here\n5  |     println!(\"{}\", w);\n   |                    - immutable borrow later used here"
+    },
+    {
+     "note": "解決：w を先に使って出力してから clear() を呼ぶか、w を String にコピーします（w.to_string()）。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "fnmove",
+   "tab": "関数引数",
+   "title": "関数に渡すと所有権が移動する",
+   "code": [
+    "fn takes(s: String) {",
+    "    println!(\"{}\", s);",
+    "}",
+    "",
+    "fn main() {",
+    "    let s = String::from(\"ferris\");",
+    "    takes(s);",
+    "    println!(\"{}\", s);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "takes(s) に値を渡すと所有権が関数へ移動します。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "所有"
+      }
+     ]
+    },
+    {
+     "note": "関数が終わって s を drop したため、元の変数は無効です。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "移動済み"
+      }
+     ],
+     "error": "error[E0382]: borrow of moved value: `s`\n  --> src/main.rs:8:20"
+    },
+    {
+     "note": "解決：fn takes(s: &str) で受け取り、takes(&s) で呼べば借用するだけです。",
+     "vars": []
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "q": "String の値を別の変数にそのまま代入すると何が起きますか？",
+   "opts": [
+    "ヒープのデータがディープコピーされる",
+    "所有権が移動し、元の変数は無効になる",
+    "2つの変数が同じヒープを共有する",
+    "コンパイルエラーになり、代入自体ができない"
+   ],
+   "a": 1,
+   "why": "String はヒープを所有するため移動（move）です。移動後に元の変数を使うと E0382 が発生します。"
+  },
+  {
+   "q": "共有参照（&T）と可変参照（&mut T）の規則として正しいものは？",
+   "opts": [
+    "共有参照は1つだけ、可変参照は複数可能",
+    "共有参照は複数、可変参照は同時に1つだけ",
+    "どちらも複数可能",
+    "どちらも同時に1つだけ可能"
+   ],
+   "a": 1,
+   "why": "複数の読み取り、またはたった1つの書き込み。この規則がデータ競合をコンパイル時に排除します。"
+  },
+  {
+   "q": "borrow checker が実行時コストなしで動作できる理由は？",
+   "opts": [
+    "ガベージコレクタがバックグラウンドで動くから",
+    "参照の規則をコンパイル時に検査するから",
+    "ヒープではなくスタックだけを使うから",
+    "unsafe ブロックが自動挿入されるから"
+   ],
+   "a": 1,
+   "why": "寿命と借用の規則は静的に検査されます。実行時には何の検査も残りません。"
+  },
+  {
+   "q": "let w = &s[0..5]; で w の型は？",
+   "opts": [
+    "String",
+    "&String",
+    "&str",
+    "[u8; 5]"
+   ],
+   "a": 2,
+   "why": "文字列スライスは &str です。元の String のバイト列を借用します。"
+  },
+  {
+   "q": "Copy と Clone の違いとして最も正確なものは？",
+   "opts": [
+    "どちらも同じ動作だ",
+    "Copy は暗黙のビットコピー、Clone は明示的な呼び出しでヒープのコピーも可能",
+    "Copy はヒープをコピーし、Clone はスタックだけをコピーする",
+    "Clone は unsafe でしか使えない"
+   ],
+   "a": 1,
+   "why": "i32 のような型は Copy なので代入だけでコピーされます。String は Clone を明示的に呼ぶ必要があります。"
+  },
+  {
+   "q": "Option<T> が null より優れている理由は？",
+   "opts": [
+    "メモリをあまり使わない",
+    "存在しない可能性を型で表し、処理を強制する",
+    "自動的に 0 になる",
+    "panic を防いでくれる"
+   ],
+   "a": 1,
+   "why": "Option は Some/None を型に含みます。match や ? で処理しないとコンパイルが止めます。"
+  },
+  {
+   "q": "? 演算子は何をしますか？",
+   "opts": [
+    "エラーを無視して処理を続ける",
+    "Ok なら値を取り出し、Err なら呼び出し元へ早期リターンする",
+    "panic! を発生させる",
+    "Result を Option に変える"
+   ],
+   "a": 1,
+   "why": "? は From を使ってエラー型を変換しながら早期リターンします。"
+  },
+  {
+   "q": "iter() と into_iter() の違いは？",
+   "opts": [
+    "iter() は所有権を奪い、into_iter() は借用する",
+    "iter() は &T を、into_iter() は T を走査する",
+    "両者は完全に同じだ",
+    "into_iter() は配列でしか動かない"
+   ],
+   "a": 1,
+   "why": "iter() は参照を走査し、into_iter() はコレクションを消費して要素を移動します。"
+  },
+  {
+   "q": "Rc<T> を使うのはどんな状況ですか？",
+   "opts": [
+    "複数のスレッドが同時に所有するとき",
+    "1つのスレッド内で複数の所有者が必要なとき",
+    "ヒープ割り当てを避けたいとき",
+    "コンパイル時にサイズを決めたいとき"
+   ],
+   "a": 1,
+   "why": "Rc の参照カウントはスレッド安全ではありません。スレッド間では Arc を使います。"
+  },
+  {
+   "q": "Arc<Mutex<T>> の組み合わせの目的は？",
+   "opts": [
+    "読み取り専用の共有",
+    "スレッド間の共有所有と相互排他",
+    "コンパイル速度の向上",
+    "メモリリークの防止"
+   ],
+   "a": 1,
+   "why": "Arc が所有権を共有し、Mutex が一度に1つだけアクセスさせます。"
+  },
+  {
+   "q": "fn f<'a>(x: &'a str) -> &'a str で 'a の役割は？",
+   "opts": [
+    "文字列をコピーする",
+    "返り値の参照が入力と同じだけ有効であることをコンパイラに伝える",
+    "実行時に寿命を検査する",
+    "ヒープに割り当てる"
+   ],
+   "a": 1,
+   "why": "ライフタイムは実行時の値ではなく、コンパイラが参照関係を検証するための目印です。"
+  },
+  {
+   "q": "async fn が呼ばれたとき、直ちに行うことは？",
+   "opts": [
+    "最後まで実行する",
+    "Future を返し、ポーリングされて初めて進む",
+    "スレッドを新しく作る",
+    "エラーを返す"
+   ],
+   "a": 1,
+   "why": "async fn は状態機械を包んだ Future を作ります。.await か実行器がポーリングして初めて進みます。"
+  }
+ ]
+}

@@ -1,0 +1,602 @@
+{
+ "meta": {
+  "title": "Rust Field Guide — your own loop for reading the book",
+  "description": "A personal study tool for reading The Rust Programming Language (111 pages, 89 units) at a daily pace, experimenting with ownership step by step, and checking yourself with a quiz.",
+  "ogTitle": "Rust Field Guide",
+  "ogDescription": "A study tool that splits the book's 111 pages into 89 units and tracks them with progress, today's portion, an ownership lab, and a quiz."
+ },
+ "ui": {
+  "theme.toDark": "Dark",
+  "theme.toLight": "Light",
+  "theme.toDarkAria": "Switch to dark mode",
+  "theme.toLightAria": "Switch to light mode",
+  "kicker": "The Rust Book · __PAGES__ pages · __UNITS__ units",
+  "h1": "Rust <em>Field Guide</em>",
+  "lede": "A personal study tool that follows the official book in reading order, splits it into __UNITS__ units so you can track progress, and lets you learn the ownership rules by running them line by line.",
+  "gauge.progress": "Progress",
+  "gauge.left": "Time left",
+  "gauge.eta": "Projected finish",
+  "gauge.progressSub": "{0} / {1} units",
+  "gauge.leftSub": "{0} min left",
+  "gauge.etaSub": "At {0} min per day",
+  "pace.title": "Study pace",
+  "pace.label": "Daily reading time",
+  "pace.value": "{0} min",
+  "pace.aria": "Daily study time in minutes",
+  "pace.note": "The whole book is about __HOURS__ hours of material. Change the pace and today's portion and the projected finish date are recalculated.",
+  "search.title": "Search",
+  "search.placeholder": "Search chapter and section titles   ( / )",
+  "search.aria": "Search table of contents",
+  "search.note": "Check state is stored only in this browser (localStorage). Nothing is sent to a server.",
+  "toc.title": "Contents · __CHAPTERS__ chapters / __UNITS__ units",
+  "today.title": "Today's reading",
+  "today.note": "Calculated automatically from pace",
+  "today.empty": "<b>You have read every unit.</b> Use the links on each chapter to review.",
+  "today.whole": "Entire text",
+  "rail.read": "Read the section",
+  "rail.openTitle": "Open in the book",
+  "rail.minutes": "{0}m ↗",
+  "plan.title": "Plan",
+  "plan.volume": "Reading volume",
+  "plan.volumeValue": "__PAGES__ pages · __WORDS__ words",
+  "plan.units": "Units",
+  "plan.unitsValue": "__UNITS__ (__CHAPTERS__ chapters and appendices)",
+  "plan.total": "Total length",
+  "plan.totalValue": "__HOURS__ hours",
+  "plan.pace": "Per day",
+  "plan.note": "Check only the units you have read. Remaining units roll over to the next day in order. Progress also shows as per-chapter bars in the contents.",
+  "plan.reset": "Reset progress",
+  "lab.title": "Ownership lab",
+  "lab.note": "8 scenarios · state at each step",
+  "lab.codeAria": "Example code",
+  "lab.tabsAria": "Ownership scenarios",
+  "lab.scenario": "Scenario",
+  "lab.vars": "Variable state",
+  "lab.prev": "Previous",
+  "lab.next": "Next step",
+  "lab.footnote": "The compiler error text is reconstructed from real rustc output. It does not replace the book's explanation; it is an aid for tracing by hand.",
+  "quiz.title": "Self-check",
+  "quiz.score": "{0} / {1} correct",
+  "quiz.scorePartial": "{0} / {1} correct · {2} answered",
+  "quiz.right": "Correct.",
+  "quiz.wrong": "Incorrect.",
+  "quiz.note": "The questions are for checking yourself after reading a chapter. Wrong answers are only recorded; to try again, reset your progress.",
+  "about.title": "About this project",
+  "about.note": "not a replacement",
+  "about.body": "<b>Rust Field Guide</b> is a personal progress tracker for people reading <a href=\"https://doc.rust-lang.org/book/\" target=\"_blank\" rel=\"noopener\">The Rust Programming Language</a>. It does not reproduce the book's text. It measures only the table of contents, page counts, and length to help you plan, and links each unit to the official page.",
+  "about.list": "<li><b>__UNITS__ units</b> — taken straight from the real table of contents in toc.html (__CHAPTERS__ chapters and appendices, front matter included).</li><li><b>Length estimate</b> — computed from prose word count and code lines per page (prose at 220wpm, code at 6 lines per minute).</li><li><b>Ownership lab</b> — traces move, clone, Copy, shared and mutable borrows, NLL, slices, and function arguments across 8 scenarios.</li><li><b>Self-check</b> — 12 questions. The answer and explanation appear right there.</li><li><b>Offline</b> — no network requests at runtime. Progress is stored only in your browser.</li>",
+  "foot.left": "Rust Field Guide · © {0} dogebi · unofficial tool for study",
+  "foot.right": "Read the book text at <a href=\"https://doc.rust-lang.org/book/\" target=\"_blank\" rel=\"noopener\">doc.rust-lang.org</a>.",
+  "noscript": "This tool uses JavaScript to compute progress. You can find the table of contents in the <a href=\"https://doc.rust-lang.org/book/\">official book</a>.",
+  "confirmReset": "This clears all progress and quiz records. Continue?"
+ },
+ "lab": [
+  {
+   "id": "move",
+   "tab": "Move",
+   "title": "Assignment moves, it does not copy",
+   "code": [
+    "fn main() {",
+    "    let s1 = String::from(\"ferris\");",
+    "    let s2 = s1;",
+    "    println!(\"{}\", s1);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s1 owns \"ferris\" on the heap. The stack holds only the pointer, length, and capacity; the actual bytes live on the heap.",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "owns"
+      }
+     ]
+    },
+    {
+     "note": "let s2 = s1; is a move. Ownership passes to s2 and s1 becomes invalid. The heap data is not copied.",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "moved"
+      },
+      {
+       "name": "s2",
+       "tag": "owns"
+      }
+     ]
+    },
+    {
+     "note": "We tried to read s1 after it became invalid. The compiler stops this at that point.",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "moved"
+      },
+      {
+       "name": "s2",
+       "tag": "owns"
+      }
+     ],
+     "error": "error[E0382]: borrow of moved value: `s1`\n  --> src/main.rs:4:20\n   |\n2  |     let s1 = String::from(\"ferris\");\n   |         -- move occurs because `s1` has type `String`\n3  |     let s2 = s1;\n   |              -- value moved here\n4  |     println!(\"{}\", s1);\n   |                    ^^ value borrowed here after move"
+    },
+    {
+     "note": "Two fixes: copy the heap too with s1.clone(), or assign &s1 to s2 so it only borrows.",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "moved"
+      },
+      {
+       "name": "s2",
+       "tag": "owns"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clone",
+   "tab": "clone",
+   "title": "Explicit deep copy",
+   "code": [
+    "fn main() {",
+    "    let s1 = String::from(\"ferris\");",
+    "    let s2 = s1.clone();",
+    "    println!(\"{} {}\", s1, s2);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s1 owns the heap buffer.",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "owns"
+      }
+     ]
+    },
+    {
+     "note": "clone() allocates new heap data and copies into it. Now there are two owners, and two costs.",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "owns"
+      },
+      {
+       "name": "s2",
+       "tag": "owns"
+      }
+     ]
+    },
+    {
+     "note": "Both are valid, so both can be read. That is possible because we paid the copy cost.",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "copy",
+   "tab": "Copy",
+   "title": "Stack values are copied",
+   "code": [
+    "fn main() {",
+    "    let x = 5;",
+    "    let y = x;",
+    "    println!(\"{} {}\", x, y);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "i32 implements the Copy trait. With no heap resource, a bitwise copy is enough.",
+     "vars": [
+      {
+       "name": "x",
+       "tag": "Copy"
+      }
+     ]
+    },
+    {
+     "note": "x is still valid after the assignment, because this is a copy, not a move.",
+     "vars": [
+      {
+       "name": "x",
+       "tag": "Copy"
+      },
+      {
+       "name": "y",
+       "tag": "Copy"
+      }
+     ]
+    },
+    {
+     "note": "The same code with a String would be a move, and x would be unusable. The difference is heap ownership.",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "shared",
+   "tab": "Shared borrow",
+   "title": "Read references can be many",
+   "code": [
+    "fn main() {",
+    "    let s = String::from(\"ferris\");",
+    "    let a = &s;",
+    "    let b = &s;",
+    "    println!(\"{} {}\", a, b);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s owns the value.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns"
+      }
+     ]
+    },
+    {
+     "note": "&s borrows without giving up ownership. It is a read-only reference.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns"
+      },
+      {
+       "name": "a",
+       "tag": "shared &"
+      }
+     ]
+    },
+    {
+     "note": "Shared references are safe even when there are several at once, because nobody changes the value.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns"
+      },
+      {
+       "name": "a",
+       "tag": "shared &"
+      },
+      {
+       "name": "b",
+       "tag": "shared &"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conflict",
+   "tab": "Conflict",
+   "title": "Mutable and shared references cannot coexist",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"ferris\");",
+    "    let r1 = &mut s;",
+    "    let r2 = &s;",
+    "    println!(\"{} {}\", r1, r2);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "We declared it mutable, so &mut s is allowed.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns (mut)"
+      }
+     ]
+    },
+    {
+     "note": "r1 borrows s mutably. While it lives, nobody can read s.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "borrowed"
+      },
+      {
+       "name": "r1",
+       "tag": "mutable &mut"
+      }
+     ]
+    },
+    {
+     "note": "We tried a shared borrow while the mutable borrow was still alive.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "borrowed"
+      },
+      {
+       "name": "r1",
+       "tag": "mutable &mut"
+      },
+      {
+       "name": "r2",
+       "tag": "shared &"
+      }
+     ],
+     "error": "error[E0502]: cannot borrow `s` as immutable because it is also borrowed as mutable\n  --> src/main.rs:4:14\n   |\n3  |     let r1 = &mut s;\n   |              ------ mutable borrow occurs here\n4  |     let r2 = &s;\n   |              ^^ immutable borrow occurs here\n5  |     println!(\"{} {}\", r1, r2);\n   |                       -- mutable borrow later used here"
+    },
+    {
+     "note": "Fix: create r2 after the last use of r1, or reorder so the two references are never alive at the same time.",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "nll",
+   "tab": "NLL",
+   "title": "A borrow ends at its last use",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"ferris\");",
+    "    let r = &s;",
+    "    println!(\"{}\", r);",
+    "    s.push_str(\"!\");",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "r borrows s as shared.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns (mut)"
+      },
+      {
+       "name": "r",
+       "tag": "shared &"
+      }
+     ]
+    },
+    {
+     "note": "This is the last use of r. After this line the compiler treats the borrow as finished (non-lexical lifetimes).",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns (mut)"
+      },
+      {
+       "name": "r",
+       "tag": "shared &"
+      }
+     ]
+    },
+    {
+     "note": "The borrow is over, so a mutable change is allowed. Under the old lexical lifetime rules this code was rejected.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns (mut)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slice",
+   "tab": "Slice",
+   "title": "A slice borrows its source",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"hello world\");",
+    "    let w = &s[0..5];",
+    "    s.clear();",
+    "    println!(\"{}\", w);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "w is a &str slice that borrows the bytes of s.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns (mut)"
+      },
+      {
+       "name": "w",
+       "tag": "shared &str"
+      }
+     ]
+    },
+    {
+     "note": "clear() needs a mutable borrow of s. w is still alive, so they conflict.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "borrowed"
+      },
+      {
+       "name": "w",
+       "tag": "shared &str"
+      }
+     ],
+     "error": "error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable\n  --> src/main.rs:4:5\n   |\n3  |     let w = &s[0..5];\n   |              - immutable borrow occurs here\n4  |     s.clear();\n   |     ^^^^^^^ mutable borrow occurs here\n5  |     println!(\"{}\", w);\n   |                    - immutable borrow later used here"
+    },
+    {
+     "note": "Fix: use and print w first, then call clear(), or copy w into a String (w.to_string()).",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "fnmove",
+   "tab": "Function args",
+   "title": "Passing to a function moves ownership",
+   "code": [
+    "fn takes(s: String) {",
+    "    println!(\"{}\", s);",
+    "}",
+    "",
+    "fn main() {",
+    "    let s = String::from(\"ferris\");",
+    "    takes(s);",
+    "    println!(\"{}\", s);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "Passing the value to takes(s) moves ownership into the function.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "owns"
+      }
+     ]
+    },
+    {
+     "note": "The function ended and dropped s, so the original variable is invalid.",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "moved"
+      }
+     ],
+     "error": "error[E0382]: borrow of moved value: `s`\n  --> src/main.rs:8:20"
+    },
+    {
+     "note": "Fix: declare fn takes(s: &str) and call takes(&s) so the function only borrows.",
+     "vars": []
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "q": "What happens when you assign a String value to another variable with a plain assignment?",
+   "opts": [
+    "The heap data is deep-copied",
+    "Ownership moves and the original variable becomes invalid",
+    "Both variables share the same heap allocation",
+    "A compile error makes the assignment impossible"
+   ],
+   "a": 1,
+   "why": "A String owns heap data, so this is a move. Using the original variable afterward raises E0382."
+  },
+  {
+   "q": "Which rule is correct for shared references (&T) and mutable references (&mut T)?",
+   "opts": [
+    "Only one shared reference, but many mutable ones",
+    "Many shared references, but only one mutable reference at a time",
+    "Both allow many at the same time",
+    "Both allow only one at a time"
+   ],
+   "a": 1,
+   "why": "Many readers or exactly one writer. This rule removes data races at compile time."
+  },
+  {
+   "q": "Why can the borrow checker work with no runtime cost?",
+   "opts": [
+    "A garbage collector runs in the background",
+    "It checks the reference rules at compile time",
+    "It uses only the stack instead of the heap",
+    "It inserts unsafe blocks automatically"
+   ],
+   "a": 1,
+   "why": "Lifetimes and borrow rules are checked statically. No check remains at runtime."
+  },
+  {
+   "q": "What is the type of w in let w = &s[0..5];?",
+   "opts": [
+    "String",
+    "&String",
+    "&str",
+    "[u8; 5]"
+   ],
+   "a": 2,
+   "why": "A string slice is &str. It borrows the bytes of the original String."
+  },
+  {
+   "q": "Which best describes the difference between Copy and Clone?",
+   "opts": [
+    "They behave the same",
+    "Copy is an implicit bit copy; Clone is an explicit call that can copy the heap",
+    "Copy copies the heap and Clone copies only the stack",
+    "Clone can be used only in unsafe code"
+   ],
+   "a": 1,
+   "why": "Types like i32 are Copy, so assignment alone copies them. A String needs an explicit Clone call."
+  },
+  {
+   "q": "Why is Option<T> better than null?",
+   "opts": [
+    "It uses less memory",
+    "It encodes absence in the type and forces you to handle it",
+    "It automatically becomes 0",
+    "It prevents panics"
+   ],
+   "a": 1,
+   "why": "Option puts Some/None in the type. If you do not handle it with match or ?, the code will not compile."
+  },
+  {
+   "q": "What does the ? operator do?",
+   "opts": [
+    "Ignores the error and keeps going",
+    "Unwraps Ok and returns early to the caller on Err",
+    "Raises a panic!",
+    "Turns a Result into an Option"
+   ],
+   "a": 1,
+   "why": "? returns early, converting the error type with From."
+  },
+  {
+   "q": "What is the difference between iter() and into_iter()?",
+   "opts": [
+    "iter() takes ownership and into_iter() borrows",
+    "iter() iterates over &T, into_iter() over T",
+    "They are exactly the same",
+    "into_iter() works only on arrays"
+   ],
+   "a": 1,
+   "why": "iter() iterates over references; into_iter() consumes the collection and moves its elements."
+  },
+  {
+   "q": "When would you use Rc<T>?",
+   "opts": [
+    "When several threads own the value at once",
+    "When one thread needs several owners",
+    "When you want to avoid heap allocation",
+    "When you set the size at compile time"
+   ],
+   "a": 1,
+   "why": "Rc's reference counting is not thread-safe. Between threads, use Arc."
+  },
+  {
+   "q": "What is the purpose of the Arc<Mutex<T>> combination?",
+   "opts": [
+    "Read-only sharing",
+    "Shared ownership across threads plus mutual exclusion",
+    "Faster compilation",
+    "Preventing memory leaks"
+   ],
+   "a": 1,
+   "why": "Arc shares ownership and Mutex lets only one thread access the value at a time."
+  },
+  {
+   "q": "What is the role of 'a in fn f<'a>(x: &'a str) -> &'a str?",
+   "opts": [
+    "It copies the string",
+    "It tells the compiler that the returned reference lives as long as the input",
+    "It checks lifetimes at runtime",
+    "It allocates on the heap"
+   ],
+   "a": 1,
+   "why": "A lifetime is not a runtime value; it is a marker the compiler uses to verify reference relationships."
+  },
+  {
+   "q": "What does an async fn do immediately when it is called?",
+   "opts": [
+    "Runs to completion",
+    "Returns a Future that must be polled to make progress",
+    "Spawns a new thread",
+    "Returns an error"
+   ],
+   "a": 1,
+   "why": "An async fn builds a Future wrapping a state machine. It makes progress only when .await or an executor polls it."
+  }
+ ]
+}

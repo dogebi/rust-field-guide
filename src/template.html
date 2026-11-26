@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rust 필드 가이드 — the book을 읽는 나만의 루프</title>
-<meta name="description" content="The Rust Programming Language(111페이지, 90단위)를 하루 페이스로 읽고, 소유권을 단계별로 실험하고, 퀴즈로 확인하는 개인 학습 도구.">
+<title data-i18n="meta.title">Rust 필드 가이드 — the book을 읽는 나만의 루프</title>
+<meta name="description" content="The Rust Programming Language(111페이지, 89단위)를 하루 페이스로 읽고, 소유권을 단계별로 실험하고, 퀴즈로 확인하는 개인 학습 도구.">
 <meta name="author" content="dogebi">
 <meta property="og:title" content="Rust 필드 가이드">
-<meta property="og:description" content="the book 111페이지를 90단위로 쪼개 진행률·오늘의 분량·소유권 랩·퀴즈로 읽는 학습 도구.">
+<meta property="og:description" content="the book 111페이지를 89단위로 쪼개 진행률·오늘의 분량·소유권 랩·퀴즈로 읽는 학습 도구.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fbfaf6'/%3E%3Ctext x='4' y='23' font-family='Georgia,serif' font-size='20' fill='%23a8401b'%3ER%3C/text%3E%3C/svg%3E">
 <script>
@@ -27,17 +27,25 @@
   <header class="masthead">
     <div>
       <div class="mast-top">
-        <span class="kicker">The Rust Book · __PAGES__ pages · __UNITS__ units</span>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">다크</button>
+        <span class="kicker" data-i18n="ui.kicker">The Rust Book · __PAGES__ pages · __UNITS__ units</span>
+        <span class="mast-tools">
+          <span class="langs" role="group" aria-label="Language">
+            <button class="lang-btn" type="button" data-lang="ko" aria-pressed="true">KO</button>
+            <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+            <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
+            <button class="lang-btn" type="button" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+          </span>
+          <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">다크</button>
+        </span>
       </div>
-      <h1>Rust <em>필드 가이드</em></h1>
-      <p class="lede">공식 책을 읽는 순서 그대로, __UNITS__개 단위로 나눠 진도를 남기고,
+      <h1 data-i18n-html="ui.h1">Rust <em>필드 가이드</em></h1>
+      <p class="lede" data-i18n="ui.lede">공식 책을 읽는 순서 그대로, __UNITS__개 단위로 나눠 진도를 남기고,
         소유권 규칙은 한 줄씩 실행해 보며 익히는 개인 학습 도구입니다.</p>
     </div>
     <div class="gauges">
-      <div class="gauge"><span>진행률</span><b id="g-progress">0%</b><small id="g-progress-sub">0 / __UNITS__ 단위</small></div>
-      <div class="gauge"><span>남은 시간</span><b id="g-left">__HOURS__h</b><small id="g-left-sub">__MINUTES__분 남음</small></div>
-      <div class="gauge"><span>완료 예상</span><b id="g-eta">—</b><small id="g-eta-sub">하루 30분 기준</small></div>
+      <div class="gauge"><span data-i18n="ui.gauge.progress">진행률</span><b id="g-progress">0%</b><small id="g-progress-sub">0 / __UNITS__ 단위</small></div>
+      <div class="gauge"><span data-i18n="ui.gauge.left">남은 시간</span><b id="g-left">__HOURS__h</b><small id="g-left-sub">__MINUTES__분 남음</small></div>
+      <div class="gauge"><span data-i18n="ui.gauge.eta">완료 예상</span><b id="g-eta">—</b><small id="g-eta-sub">하루 30분 기준</small></div>
     </div>
   </header>
   <div class="progress-strip" aria-hidden="true"><i></i></div>
@@ -46,23 +54,23 @@
 
     <aside class="rail">
       <div class="panel">
-        <h2>학습 페이스</h2>
+        <h2 data-i18n="ui.pace.title">학습 페이스</h2>
         <div class="field">
-          <label for="pace">하루 읽을 양</label>
+          <label for="pace" data-i18n="ui.pace.label">하루 읽을 양</label>
           <output id="pace-out">30분</output>
         </div>
-        <input type="range" id="pace" min="10" max="120" step="5" value="30" aria-label="하루 학습 분량(분)">
-        <p class="rail-note">책 전체는 약 __HOURS__시간 분량입니다. 페이스를 바꾸면 오늘의 분량과 완료 예상일이 다시 계산됩니다.</p>
+        <input type="range" id="pace" min="10" max="120" step="5" value="30" aria-label="하루 학습 분량(분)" data-i18n-aria="ui.pace.aria">
+        <p class="rail-note" data-i18n="ui.pace.note">책 전체는 약 __HOURS__시간 분량입니다. 페이스를 바꾸면 오늘의 분량과 완료 예상일이 다시 계산됩니다.</p>
       </div>
 
       <div class="panel">
-        <h2>찾기</h2>
-        <input type="search" id="search" placeholder="장·절 제목 검색   ( / )" aria-label="목차 검색">
-        <p class="rail-note">체크 상태는 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않습니다.</p>
+        <h2 data-i18n="ui.search.title">찾기</h2>
+        <input type="search" id="search" placeholder="장·절 제목 검색   ( / )" aria-label="목차 검색" data-i18n-placeholder="ui.search.placeholder" data-i18n-aria="ui.search.aria">
+        <p class="rail-note" data-i18n="ui.search.note">체크 상태는 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않습니다.</p>
       </div>
 
       <div class="panel">
-        <h2>목차 · __CHAPTERS__장 / __UNITS__단위</h2>
+        <h2 data-i18n="ui.toc.title">목차 · __CHAPTERS__장 / __UNITS__단위</h2>
         <div class="chapters" id="chapters"></div>
       </div>
     </aside>
@@ -71,74 +79,74 @@
 
       <section class="block" id="today">
         <div class="block-head">
-          <h2>오늘의 학습</h2>
-          <span class="note">pace에 맞춰 자동 계산</span>
+          <h2 data-i18n="ui.today.title">오늘의 학습</h2>
+          <span class="note" data-i18n="ui.today.note">pace에 맞춰 자동 계산</span>
         </div>
         <div class="today">
           <ul class="today-list" id="today-list"></ul>
           <div class="plan-card">
-            <h3>계획</h3>
+            <h3 data-i18n="ui.plan.title">계획</h3>
             <dl>
-              <dt>읽을 분량</dt><dd>__PAGES__페이지 · __WORDS__단어</dd>
-              <dt>단위</dt><dd>__UNITS__개 (장·부록 __CHAPTERS__개)</dd>
-              <dt>총 분량</dt><dd>__HOURS__시간</dd>
-              <dt>하루</dt><dd id="plan-pace">30분</dd>
+              <dt data-i18n="ui.plan.volume">읽을 분량</dt><dd data-i18n="ui.plan.volumeValue">__PAGES__페이지 · __WORDS__단어</dd>
+              <dt data-i18n="ui.plan.units">단위</dt><dd data-i18n="ui.plan.unitsValue">__UNITS__개 (장·부록 __CHAPTERS__개)</dd>
+              <dt data-i18n="ui.plan.total">총 분량</dt><dd data-i18n="ui.plan.totalValue">__HOURS__시간</dd>
+              <dt data-i18n="ui.plan.pace">하루</dt><dd id="plan-pace">30분</dd>
             </dl>
-            <p>체크는 읽은 단위에만. 남은 단위는 순서대로 다음 날로 넘어갑니다.
+            <p data-i18n="ui.plan.note">체크는 읽은 단위에만. 남은 단위는 순서대로 다음 날로 넘어갑니다.
               진행률은 목차의 장별 막대로도 표시됩니다.</p>
-            <button class="reset" id="reset" type="button">진행률 초기화</button>
+            <button class="reset" id="reset" type="button" data-i18n="ui.plan.reset">진행률 초기화</button>
           </div>
         </div>
       </section>
 
       <section class="block" id="lab">
         <div class="block-head">
-          <h2>소유권 랩</h2>
-          <span class="note">8 시나리오 · 단계별 상태</span>
+          <h2 data-i18n="ui.lab.title">소유권 랩</h2>
+          <span class="note" data-i18n="ui.lab.note">8 시나리오 · 단계별 상태</span>
         </div>
         <div class="lab">
-          <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="소유권 시나리오"></div>
+          <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="소유권 시나리오" data-i18n-aria="ui.lab.tabsAria"></div>
           <div class="lab-body">
-            <div class="lab-code" id="lab-code" aria-label="예제 코드"></div>
+            <div class="lab-code" id="lab-code" aria-label="예제 코드" data-i18n-aria="ui.lab.codeAria"></div>
             <div class="lab-state">
-              <h4 id="lab-title">시나리오</h4>
-              <h4>변수 상태</h4>
+              <h4 id="lab-title" data-i18n="ui.lab.scenario">시나리오</h4>
+              <h4 data-i18n="ui.lab.vars">변수 상태</h4>
               <ul class="vars" id="lab-vars"></ul>
               <p class="lab-note" id="lab-note"></p>
               <pre class="lab-error" id="lab-error"></pre>
               <div class="lab-controls">
-                <button type="button" id="lab-prev">이전</button>
-                <button type="button" id="lab-next">다음 단계</button>
+                <button type="button" id="lab-prev" data-i18n="ui.lab.prev">이전</button>
+                <button type="button" id="lab-next" data-i18n="ui.lab.next">다음 단계</button>
                 <span class="lab-step" id="lab-step">1 / 1</span>
               </div>
             </div>
           </div>
         </div>
-        <p class="rail-note" style="margin-top:10px">컴파일러 오류 문구는 실제 rustc 형식을 참고해 재구성했습니다.
+        <p class="rail-note" style="margin-top:10px" data-i18n="ui.lab.footnote">컴파일러 오류 문구는 실제 rustc 형식을 참고해 재구성했습니다.
           책의 설명을 대체하지 않고, 손으로 따라가기 위한 보조입니다.</p>
       </section>
 
       <section class="block" id="quiz">
         <div class="block-head">
-          <h2>자가 점검</h2>
+          <h2 data-i18n="ui.quiz.title">자가 점검</h2>
           <span class="quiz-score" id="quiz-score">0 / 12 정답</span>
         </div>
         <div class="quiz-list" id="quiz-list"></div>
-        <p class="rail-note" style="margin-top:12px">문항은 책의 장을 읽은 뒤 스스로 확인하도록 만든 것입니다.
+        <p class="rail-note" style="margin-top:12px" data-i18n="ui.quiz.note">문항은 책의 장을 읽은 뒤 스스로 확인하도록 만든 것입니다.
           틀려도 기록만 남고, 다시 풀려면 진행률을 초기화하세요.</p>
       </section>
 
       <section class="block" id="about">
         <div class="block-head">
-          <h2>이 프로젝트에 대하여</h2>
-          <span class="note">not a replacement</span>
+          <h2 data-i18n="ui.about.title">이 프로젝트에 대하여</h2>
+          <span class="note" data-i18n="ui.about.note">not a replacement</span>
         </div>
         <div class="about">
           <div>
-            <p><b>Rust 필드 가이드</b>는 <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust
+            <p data-i18n-html="ui.about.body"><b>Rust 필드 가이드</b>는 <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust
               Programming Language</a>를 읽는 사람을 위한 개인용 진도 관리 도구입니다. 책의 본문을 복제하지
               않습니다. 목차·페이지 수·분량만 측정해 계획을 세우고, 각 단위는 공식 페이지로 연결합니다.</p>
-            <ul>
+            <ul data-i18n-html="ui.about.list">
               <li><b>__UNITS__단위</b> — toc.html의 실제 목차를 그대로 사용합니다(장·부록 __CHAPTERS__개, 앞부분 포함).</li>
               <li><b>분량 추정</b> — 페이지별 산문 단어 수와 코드 줄 수로 계산합니다(산문 220wpm, 코드 분당 6줄).</li>
               <li><b>소유권 랩</b> — 이동·clone·Copy·공유/가변 대여·NLL·슬라이스·함수 인자를 8개 시나리오로 추적합니다.</li>
@@ -149,8 +157,8 @@
           <div class="colophon">
             <p><b>data</b> book.json · <span id="stamp">—</span><br>
                <b>source</b> doc.rust-lang.org/book<br>
-               <b>license</b> MIT OR Apache-2.0 (책)<br>
-               <b>build</b> tools/build.py · 단일 HTML<br>
+               <b>license</b> MIT OR Apache-2.0 (book)<br>
+               <b>build</b> tools/build.py · single HTML<br>
                <b>repo</b> <a href="https://github.com/dogebi/rust-field-guide">dogebi/rust-field-guide</a></p>
           </div>
         </div>
@@ -160,17 +168,18 @@
   </main>
 
   <footer class="site">
-    <span>Rust 필드 가이드 · © <span id="year">2026</span> dogebi · 학습용 비공식 도구</span>
-    <span>책 본문은 <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">doc.rust-lang.org</a>에서 읽으세요.</span>
+    <span data-i18n="ui.foot.left">Rust 필드 가이드 · © 2026 dogebi · 학습용 비공식 도구</span>
+    <span data-i18n-html="ui.foot.right">책 본문은 <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">doc.rust-lang.org</a>에서 읽으세요.</span>
   </footer>
 </div>
 
 <noscript>
-  <p style="padding:20px">이 도구는 진행률 계산에 JavaScript를 사용합니다. 목차는
+  <p style="padding:20px" data-i18n-html="ui.noscript">이 도구는 진행률 계산에 JavaScript를 사용합니다. 목차는
     <a href="https://doc.rust-lang.org/book/">공식 책</a>에서 확인할 수 있습니다.</p>
 </noscript>
 
 <script>window.__BOOK__ = __BOOK_DATA__;</script>
+<script>window.__RFG_I18N__ = /*I18N_START*/{}/*I18N_END*/;</script>
 <script>/*__JS__*/</script>
 </body>
 </html>

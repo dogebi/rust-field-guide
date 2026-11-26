@@ -1,0 +1,602 @@
+{
+ "meta": {
+  "title": "Rust 实战指南 — 读 the book 的个人循环",
+  "description": "按每日节奏阅读 The Rust Programming Language（111 页、89 个单元），逐级实验所有权，再用测验自检的个人学习工具。",
+  "ogTitle": "Rust 实战指南",
+  "ogDescription": "把 the book 的 111 页拆成 89 个单元，用进度、今日份量、所有权实验室和测验来阅读的学习工具。"
+ },
+ "ui": {
+  "theme.toDark": "深色",
+  "theme.toLight": "浅色",
+  "theme.toDarkAria": "切换到深色模式",
+  "theme.toLightAria": "切换到浅色模式",
+  "kicker": "The Rust Book · __PAGES__ 页 · __UNITS__ 单元",
+  "h1": "Rust <em>实战指南</em>",
+  "lede": "按照官方书目的阅读顺序，把全书拆成 __UNITS__ 个单元记录进度，并把所有权规则逐行跑一遍来掌握的个人学习工具。",
+  "gauge.progress": "进度",
+  "gauge.left": "剩余时间",
+  "gauge.eta": "预计完成",
+  "gauge.progressSub": "{0} / {1} 单元",
+  "gauge.leftSub": "还剩 {0} 分钟",
+  "gauge.etaSub": "按每天 {0} 分钟",
+  "pace.title": "学习节奏",
+  "pace.label": "每天阅读量",
+  "pace.value": "{0}分钟",
+  "pace.aria": "每日学习时长（分钟）",
+  "pace.note": "全书大约 __HOURS__ 小时。改变节奏后，今日份量和预计完成日期会重新计算。",
+  "search.title": "搜索",
+  "search.placeholder": "搜索章·节标题   ( / )",
+  "search.aria": "搜索目录",
+  "search.note": "勾选状态只保存在此浏览器（localStorage），不会发送到服务器。",
+  "toc.title": "目录 · __CHAPTERS__ 章 / __UNITS__ 单元",
+  "today.title": "今日学习",
+  "today.note": "根据 pace 自动计算",
+  "today.empty": "<b>所有单元都已读完。</b>复习时请通过各章的链接回到书中。",
+  "today.whole": "正文全部",
+  "rail.read": "阅读正文",
+  "rail.openTitle": "在书中打开",
+  "rail.minutes": "{0}m ↗",
+  "plan.title": "计划",
+  "plan.volume": "阅读量",
+  "plan.volumeValue": "__PAGES__ 页 · __WORDS__ 词",
+  "plan.units": "单元",
+  "plan.unitsValue": "__UNITS__ 个（章·附录 __CHAPTERS__ 个）",
+  "plan.total": "总时长",
+  "plan.totalValue": "__HOURS__ 小时",
+  "plan.pace": "每天",
+  "plan.note": "只用勾选已读的单元。剩下的单元会按顺序顺延到第二天。进度也会以目录中各章的条形显示。",
+  "plan.reset": "重置进度",
+  "lab.title": "所有权实验室",
+  "lab.note": "8 个场景 · 分步状态",
+  "lab.codeAria": "示例代码",
+  "lab.tabsAria": "所有权场景",
+  "lab.scenario": "场景",
+  "lab.vars": "变量状态",
+  "lab.prev": "上一步",
+  "lab.next": "下一步",
+  "lab.footnote": "编译器报错文字参照真实 rustc 输出格式重构。它不替代书中的讲解，只是动手跟随的辅助。",
+  "quiz.title": "自测",
+  "quiz.score": "{0} / {1} 答对",
+  "quiz.scorePartial": "{0} / {1} 答对 · 已答 {2} 题",
+  "quiz.right": "正确。",
+  "quiz.wrong": "错误。",
+  "quiz.note": "这些题目是为了读完书中相应章节后自我确认而设计的。答错只会留下记录；想重做请重置进度。",
+  "about.title": "关于这个项目",
+  "about.note": "not a replacement",
+  "about.body": "<b>Rust 实战指南</b>是给阅读 <a href=\"https://doc.rust-lang.org/book/\" target=\"_blank\" rel=\"noopener\">The Rust Programming Language</a> 的人使用的个人进度管理工具。它不复制书的正文，只测量目录、页数和篇幅来制定计划，每个单元都链接到官方页面。",
+  "about.list": "<li><b>__UNITS__ 个单元</b> — 直接使用 toc.html 中的真实目录（章·附录 __CHAPTERS__ 个，含前置部分）。</li><li><b>篇幅估算</b> — 按每页的散文词数和代码行数计算（散文 220wpm，代码每分钟 6 行）。</li><li><b>所有权实验室</b> — 用 8 个场景追踪移动、clone、Copy、共享/可变借用、NLL、切片和函数参数。</li><li><b>自测</b> — 12 道题。答案和解析就地显示。</li><li><b>离线</b> — 运行时不会发起网络请求。进度只保存在浏览器中。</li>",
+  "foot.left": "Rust 实战指南 · © {0} dogebi · 非官方学习工具",
+  "foot.right": "书正文请在 <a href=\"https://doc.rust-lang.org/book/\" target=\"_blank\" rel=\"noopener\">doc.rust-lang.org</a> 阅读。",
+  "noscript": "本工具使用 JavaScript 计算进度。目录可在<a href=\"https://doc.rust-lang.org/book/\">官方书</a>中查看。",
+  "confirmReset": "将清除所有进度和测验记录。要继续吗？"
+ },
+ "lab": [
+  {
+   "id": "move",
+   "tab": "移动",
+   "title": "赋值是移动，不是复制",
+   "code": [
+    "fn main() {",
+    "    let s1 = String::from(\"ferris\");",
+    "    let s2 = s1;",
+    "    println!(\"{}\", s1);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s1 拥有堆上的 \"ferris\"。栈上只有指针、长度和容量，真正的字节在堆里。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "持有"
+      }
+     ]
+    },
+    {
+     "note": "let s2 = s1; 是移动。所有权转移到 s2，s1 随之失效。堆数据不会被复制。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "已移动"
+      },
+      {
+       "name": "s2",
+       "tag": "持有"
+      }
+     ]
+    },
+    {
+     "note": "这里试图读取已失效的 s1。编译器会在这一点拦下。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "已移动"
+      },
+      {
+       "name": "s2",
+       "tag": "持有"
+      }
+     ],
+     "error": "error[E0382]: borrow of moved value: `s1`\n  --> src/main.rs:4:20\n   |\n2  |     let s1 = String::from(\"ferris\");\n   |         -- move occurs because `s1` has type `String`\n3  |     let s2 = s1;\n   |              -- value moved here\n4  |     println!(\"{}\", s1);\n   |                    ^^ value borrowed here after move"
+    },
+    {
+     "note": "两种解法：用 s1.clone() 连堆一起复制，或者把 &s1 传给 s2 让它借用。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "已移动"
+      },
+      {
+       "name": "s2",
+       "tag": "持有"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clone",
+   "tab": "clone",
+   "title": "显式的深拷贝",
+   "code": [
+    "fn main() {",
+    "    let s1 = String::from(\"ferris\");",
+    "    let s2 = s1.clone();",
+    "    println!(\"{} {}\", s1, s2);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s1 拥有堆缓冲区。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "持有"
+      }
+     ]
+    },
+    {
+     "note": "clone() 会重新分配并复制堆数据。现在有两个所有者，也就是两份开销。",
+     "vars": [
+      {
+       "name": "s1",
+       "tag": "持有"
+      },
+      {
+       "name": "s2",
+       "tag": "持有"
+      }
+     ]
+    },
+    {
+     "note": "两个都有效，所以两个都能读。这是付出了复制代价换来的。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "copy",
+   "tab": "Copy",
+   "title": "栈上的值会被复制",
+   "code": [
+    "fn main() {",
+    "    let x = 5;",
+    "    let y = x;",
+    "    println!(\"{} {}\", x, y);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "i32 实现了 Copy 特型。没有堆资源，所以按位复制就够了。",
+     "vars": [
+      {
+       "name": "x",
+       "tag": "可复制"
+      }
+     ]
+    },
+    {
+     "note": "赋值之后 x 依然有效，因为这是复制而不是移动。",
+     "vars": [
+      {
+       "name": "x",
+       "tag": "可复制"
+      },
+      {
+       "name": "y",
+       "tag": "可复制"
+      }
+     ]
+    },
+    {
+     "note": "把同样的代码用在 String 上就会变成移动，x 就不能用了。差别在于是否拥有堆。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "shared",
+   "tab": "共享借用",
+   "title": "只读引用可以有多个",
+   "code": [
+    "fn main() {",
+    "    let s = String::from(\"ferris\");",
+    "    let a = &s;",
+    "    let b = &s;",
+    "    println!(\"{} {}\", a, b);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "s 持有所有权。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有"
+      }
+     ]
+    },
+    {
+     "note": "&s 不交出所有权，只是借用。这是只读引用。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有"
+      },
+      {
+       "name": "a",
+       "tag": "共享 &"
+      }
+     ]
+    },
+    {
+     "note": "共享引用同时存在多个也是安全的，因为没有人会修改这个值。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有"
+      },
+      {
+       "name": "a",
+       "tag": "共享 &"
+      },
+      {
+       "name": "b",
+       "tag": "共享 &"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conflict",
+   "tab": "冲突",
+   "title": "可变引用与共享引用不能共存",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"ferris\");",
+    "    let r1 = &mut s;",
+    "    let r2 = &s;",
+    "    println!(\"{} {}\", r1, r2);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "声明为可变，所以可以 &mut s。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有 (mut)"
+      }
+     ]
+    },
+    {
+     "note": "r1 以可变方式借用 s。在此期间，谁都不能读 s。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "借用中"
+      },
+      {
+       "name": "r1",
+       "tag": "可变 &mut"
+      }
+     ]
+    },
+    {
+     "note": "可变借用还活着时，又尝试了共享借用。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "借用中"
+      },
+      {
+       "name": "r1",
+       "tag": "可变 &mut"
+      },
+      {
+       "name": "r2",
+       "tag": "共享 &"
+      }
+     ],
+     "error": "error[E0502]: cannot borrow `s` as immutable because it is also borrowed as mutable\n  --> src/main.rs:4:14\n   |\n3  |     let r1 = &mut s;\n   |              ------ mutable borrow occurs here\n4  |     let r2 = &s;\n   |              ^^ immutable borrow occurs here\n5  |     println!(\"{} {}\", r1, r2);\n   |                       -- mutable borrow later used here"
+    },
+    {
+     "note": "解法：在最后一次使用 r1 之后再创建 r2，或者调整顺序，不让两个引用同时存活。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "nll",
+   "tab": "NLL",
+   "title": "借用在最后一次使用处结束",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"ferris\");",
+    "    let r = &s;",
+    "    println!(\"{}\", r);",
+    "    s.push_str(\"!\");",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "r 以共享方式借用 s。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有 (mut)"
+      },
+      {
+       "name": "r",
+       "tag": "共享 &"
+      }
+     ]
+    },
+    {
+     "note": "这是 r 的最后一次使用。编译器认为借用在这行之后结束（non-lexical lifetimes）。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有 (mut)"
+      },
+      {
+       "name": "r",
+       "tag": "共享 &"
+      }
+     ]
+    },
+    {
+     "note": "借用已经结束，因此允许可变修改。在旧的词法生命周期规则下，这段代码会被拒绝。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有 (mut)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "slice",
+   "tab": "切片",
+   "title": "切片借用原始数据",
+   "code": [
+    "fn main() {",
+    "    let mut s = String::from(\"hello world\");",
+    "    let w = &s[0..5];",
+    "    s.clear();",
+    "    println!(\"{}\", w);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "w 是 &str 切片，借用 s 的字节。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有 (mut)"
+      },
+      {
+       "name": "w",
+       "tag": "共享 &str"
+      }
+     ]
+    },
+    {
+     "note": "clear() 需要以可变方式借用 s。w 还活着，所以发生冲突。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "借用中"
+      },
+      {
+       "name": "w",
+       "tag": "共享 &str"
+      }
+     ],
+     "error": "error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable\n  --> src/main.rs:4:5\n   |\n3  |     let w = &s[0..5];\n   |              - immutable borrow occurs here\n4  |     s.clear();\n   |     ^^^^^^^ mutable borrow occurs here\n5  |     println!(\"{}\", w);\n   |                    - immutable borrow later used here"
+    },
+    {
+     "note": "解法：先用 w 输出，再调用 clear()；或者把 w 复制成 String（w.to_string()）。",
+     "vars": []
+    }
+   ]
+  },
+  {
+   "id": "fnmove",
+   "tab": "函数参数",
+   "title": "传给函数时所有权会移动",
+   "code": [
+    "fn takes(s: String) {",
+    "    println!(\"{}\", s);",
+    "}",
+    "",
+    "fn main() {",
+    "    let s = String::from(\"ferris\");",
+    "    takes(s);",
+    "    println!(\"{}\", s);",
+    "}"
+   ],
+   "steps": [
+    {
+     "note": "把值传给 takes(s)，所有权就移动到函数里。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "持有"
+      }
+     ]
+    },
+    {
+     "note": "函数结束时 s 已被 drop，原来的变量因此失效。",
+     "vars": [
+      {
+       "name": "s",
+       "tag": "已移动"
+      }
+     ],
+     "error": "error[E0382]: borrow of moved value: `s`\n  --> src/main.rs:8:20"
+    },
+    {
+     "note": "解法：改成 fn takes(s: &str) 并用 takes(&s) 调用，就只是借用。",
+     "vars": []
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "q": "把 String 值直接赋给另一个变量会发生什么？",
+   "opts": [
+    "堆数据被深拷贝",
+    "所有权发生移动，原变量随之失效",
+    "两个变量共享同一块堆内存",
+    "会报编译错误，赋值本身不可行"
+   ],
+   "a": 1,
+   "why": "String 拥有堆内存，所以这里是移动（move）。移动之后再使用原变量会报 E0382。"
+  },
+  {
+   "q": "关于共享引用（&T）和可变引用（&mut T）的规则，正确的是？",
+   "opts": [
+    "共享引用只能一个，可变引用可以多个",
+    "共享引用可以多个，可变引用同时只能一个",
+    "两者都可以有多个",
+    "两者同时都只能有一个"
+   ],
+   "a": 1,
+   "why": "要么多个读，要么只有一个写。这条规则在编译期就消除了数据竞争。"
+  },
+  {
+   "q": "borrow checker 为什么能在没有运行时开销的情况下工作？",
+   "opts": [
+    "因为后台有垃圾回收器在运行",
+    "因为它在编译期检查引用规则",
+    "因为只使用栈而不使用堆",
+    "因为会自动插入 unsafe 块"
+   ],
+   "a": 1,
+   "why": "生命周期和借用规则是静态检查的，运行时不会留下任何检查。"
+  },
+  {
+   "q": "let w = &s[0..5]; 中 w 的类型是？",
+   "opts": [
+    "String",
+    "&String",
+    "&str",
+    "[u8; 5]"
+   ],
+   "a": 2,
+   "why": "字符串切片是 &str，它借用原 String 的字节。"
+  },
+  {
+   "q": "关于 Copy 和 Clone 的差别，最准确的是？",
+   "opts": [
+    "两者行为相同",
+    "Copy 是隐式的按位复制，Clone 需要显式调用，并且可以复制堆",
+    "Copy 复制堆，Clone 只复制栈",
+    "Clone 只能在 unsafe 中使用"
+   ],
+   "a": 1,
+   "why": "像 i32 这样的类型实现了 Copy，赋值时自动复制。String 则必须显式调用 Clone。"
+  },
+  {
+   "q": "Option<T> 比 null 好在哪里？",
+   "opts": [
+    "占用更少内存",
+    "用类型表达“可能没有”，强制你处理这种情况",
+    "会自动变成 0",
+    "能阻止 panic"
+   ],
+   "a": 1,
+   "why": "Option 把 Some/None 放进类型里。如果不通过 match 或 ? 处理，编译就无法通过。"
+  },
+  {
+   "q": "? 运算符做什么？",
+   "opts": [
+    "忽略错误继续执行",
+    "Ok 时取出值，Err 时向调用者提前返回",
+    "触发 panic!",
+    "把 Result 转换成 Option"
+   ],
+   "a": 1,
+   "why": "? 会借助 From 转换错误类型，同时提前返回。"
+  },
+  {
+   "q": "iter() 和 into_iter() 有什么区别？",
+   "opts": [
+    "iter() 取得所有权，into_iter() 借用",
+    "iter() 迭代 &T，into_iter() 迭代 T",
+    "两者完全相同",
+    "into_iter() 只能用于数组"
+   ],
+   "a": 1,
+   "why": "iter() 迭代引用，into_iter() 消费集合并移动其中的元素。"
+  },
+  {
+   "q": "什么情况下使用 Rc<T>？",
+   "opts": [
+    "多个线程同时持有时",
+    "同一个线程内需要多个所有者时",
+    "想避免堆分配时",
+    "想在编译期确定大小时"
+   ],
+   "a": 1,
+   "why": "Rc 的引用计数不是线程安全的。跨线程要用 Arc。"
+  },
+  {
+   "q": "Arc<Mutex<T>> 组合的目的是？",
+   "opts": [
+    "只读共享",
+    "跨线程共享所有权与互斥",
+    "提升编译速度",
+    "防止内存泄漏"
+   ],
+   "a": 1,
+   "why": "Arc 共享所有权，Mutex 保证同一时刻只有一个访问者。"
+  },
+  {
+   "q": "fn f<'a>(x: &'a str) -> &'a str 中，'a 的作用是？",
+   "opts": [
+    "复制字符串",
+    "告诉编译器返回的引用与输入同样有效",
+    "在运行时检查生命周期",
+    "在堆上分配"
+   ],
+   "a": 1,
+   "why": "生命周期不是运行时的值，而是编译器用来验证引用关系的标记。"
+  },
+  {
+   "q": "async fn 被调用时立刻做什么？",
+   "opts": [
+    "一直执行到结束",
+    "返回一个 Future，必须被轮询才会推进",
+    "新建一个线程",
+    "返回错误"
+   ],
+   "a": 1,
+   "why": "async fn 会创建一个包裹状态机的 Future。必须通过 .await 或执行器轮询才能推进。"
+  }
+ ]
+}

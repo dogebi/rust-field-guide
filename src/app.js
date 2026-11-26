@@ -7,6 +7,25 @@
   const BOOK_BASE = 'https://doc.rust-lang.org/book/';
   const STORE_KEY = 'rfg.v1';
 
+  /* ------------------------------------------------------------------ i18n */
+  const I18N = window.__RFG_I18N__ || {};
+  const LANGS = ['ko', 'en', 'zh', 'ja'];
+  const HTML_LANG = { ko: 'ko', en: 'en', zh: 'zh-Hans', ja: 'ja' };
+  const LANG_KEY = 'rfg.lang';
+  const NUM_LOCALE = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', ja: 'ja-JP' };
+  let lang = 'ko';
+
+  const pack = (code) => I18N[code] || I18N.ko || {};
+  const t = (key, ...args) => {
+    const name = key.indexOf('ui.') === 0 ? key.slice(3) : key;
+    const dict = (pack(lang).ui || {})[name];
+    const raw = dict != null ? dict : ((pack('ko').ui || {})[name]);
+    if (raw == null) return '';
+    return args.reduce((out, value, i) => out.split('{' + i + '}').join(String(value)), raw);
+  };
+  let LAB = pack(lang).lab || [];
+  let QUIZ = pack(lang).quiz || [];
+
   /* ------------------------------------------------------------- storage */
   const store = (() => {
     try {
@@ -32,8 +51,8 @@
     root.dataset.theme = dark ? 'dark' : 'light';
     if (!themeBtn) return;
     themeBtn.setAttribute('aria-pressed', String(dark));
-    themeBtn.textContent = dark ? '라이트' : '다크';
-    themeBtn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+    themeBtn.textContent = t(dark ? 'theme.toLight' : 'theme.toDark');
+    themeBtn.setAttribute('aria-label', t(dark ? 'theme.toLightAria' : 'theme.toDarkAria'));
   };
   paintTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
   if (themeBtn) {
@@ -103,14 +122,14 @@
   function finishDate(daysAhead) {
     const d = new Date();
     d.setDate(d.getDate() + daysAhead);
-    return d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+    return d.toLocaleDateString(NUM_LOCALE[lang] || 'ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
   /* -------------------------------------------------------------- helpers */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
-  const fmt = (n) => n.toLocaleString('ko-KR');
+  const fmt = (n) => n.toLocaleString(NUM_LOCALE[lang] || 'ko-KR');
   const hours = (min) => (min / 60).toFixed(1);
 
   function unitLabel(unit) {
@@ -129,14 +148,14 @@
       node.dataset.key = chapter.key;
       const single = chapter.units.length === 1 && chapter.units[0].title === chapter.title;
       const unitsHtml = chapter.units.map((unit) => {
-        const label = single ? '본문 읽기' : `${unit.num ? `<b>${esc(unit.num)}</b> ` : ''}${esc(unit.title)}`;
+        const label = single ? t('rail.read') : `${unit.num ? `<b>${esc(unit.num)}</b> ` : ''}${esc(unit.title)}`;
         return `
         <li>
           <input type="checkbox" id="u-${esc(unit.id)}" data-unit="${esc(unit.id)}"
                  ${isDone(unit) ? 'checked' : ''}>
           <label for="u-${esc(unit.id)}" class="${isDone(unit) ? 'done' : ''}">${label}</label>
           <a class="link" href="${BOOK_BASE}${esc(unit.href)}" target="_blank"
-             rel="noopener" title="책에서 열기">${unit.minutes}m ↗</a>
+             rel="noopener" title="${t('rail.openTitle')}">${t('rail.minutes', unit.minutes)}</a>
         </li>`;
       }).join('');
       node.innerHTML = `
@@ -174,13 +193,13 @@
     const done = doneCount();
     const pct = units.length ? (done / units.length) * 100 : 0;
     document.getElementById('g-progress').textContent = `${pct.toFixed(0)}%`;
-    document.getElementById('g-progress-sub').textContent = `${done} / ${units.length} 단위`;
+    document.getElementById('g-progress-sub').textContent = t('gauge.progressSub', done, units.length);
     document.getElementById('g-left').textContent = `${hours(TOTAL_MIN - doneMinutes())}h`;
     document.getElementById('g-left-sub').textContent =
-      `${TOTAL_MIN - doneMinutes()}분 남음`;
+      t('gauge.leftSub', TOTAL_MIN - doneMinutes());
     document.querySelector('.progress-strip i').style.width = `${pct}%`;
     document.getElementById('g-eta').textContent = finishDate(Math.max(1, Math.ceil((TOTAL_MIN - doneMinutes()) / state.pace)));
-    document.getElementById('g-eta-sub').textContent = `하루 ${state.pace}분 기준`;
+    document.getElementById('g-eta-sub').textContent = t('gauge.etaSub', state.pace);
     for (const chapter of BOOK.chapters) updateChapterNode(chapter);
     renderToday();
   }
@@ -203,14 +222,13 @@
     const list = document.getElementById('today-list');
     const queue = todaysQueue();
     if (!queue.length) {
-      list.innerHTML = `<li class="today-empty" style="display:block">
-        <b>모든 단위를 읽었습니다.</b> 복습은 각 장의 링크로 돌아가세요.</li>`;
+      list.innerHTML = `<li class="today-empty" style="display:block">${t('today.empty')}</li>`;
       return;
     }
     list.innerHTML = queue.map((unit) => {
       const single = unit.title === unit.chapter.title;
       const title = single ? unit.chapter.title : unitLabel(unit);
-      const sub = single ? '본문 전체' : unit.chapter.title;
+      const sub = single ? t('today.whole') : unit.chapter.title;
       return `
       <li>
         <input type="checkbox" id="t-${esc(unit.id)}" data-unit="${esc(unit.id)}" ${isDone(unit) ? 'checked' : ''}>
@@ -280,18 +298,18 @@
   /* ------------------------------------------------------------------ pace */
   const pace = document.getElementById('pace');
   pace.value = state.pace;
-  document.getElementById('pace-out').textContent = `${state.pace}분`;
-  document.getElementById('plan-pace').textContent = `${state.pace}분`;
+  document.getElementById('pace-out').textContent = t('pace.value', state.pace);
+  document.getElementById('plan-pace').textContent = t('pace.value', state.pace);
   pace.addEventListener('input', () => {
     state.pace = Number(pace.value);
-    document.getElementById('pace-out').textContent = `${state.pace}분`;
-    document.getElementById('plan-pace').textContent = `${state.pace}분`;
+    document.getElementById('pace-out').textContent = t('pace.value', state.pace);
+    document.getElementById('plan-pace').textContent = t('pace.value', state.pace);
     save();
     updateAll();
   });
 
   document.getElementById('reset').addEventListener('click', () => {
-    if (!confirm('진행률과 퀴즈 기록을 모두 지웁니다. 계속할까요?')) return;
+    if (!confirm(t('confirmReset'))) return;
     state.done = {};
     state.quiz = {};
     state.start = todayISO();
@@ -301,180 +319,6 @@
   });
 
   /* ------------------------------------------------------------------- lab */
-  const LAB = [
-    {
-      id: 'move',
-      tab: '이동',
-      title: '대입은 복사가 아니라 이동',
-      code: [
-        'fn main() {',
-        '    let s1 = String::from("ferris");',
-        '    let s2 = s1;',
-        '    println!("{}", s1);',
-        '}'
-      ],
-      steps: [
-        { line: 2, note: 's1이 힙의 "ferris"를 소유합니다. 스택에는 포인터·길이·용량만 있고, 실제 바이트는 힙에 있습니다.',
-          vars: [{ name: 's1', tag: '소유', cls: 'own' }] },
-        { line: 3, note: 'let s2 = s1; 은 이동입니다. 소유권이 s2로 넘어가고 s1은 무효가 됩니다. 힙 데이터는 복사되지 않습니다.',
-          vars: [{ name: 's1', tag: '이동됨', cls: 'dead' }, { name: 's2', tag: '소유', cls: 'own' }] },
-        { line: 4, note: '무효가 된 s1을 읽으려 했습니다. 컴파일러가 이 시점에 막습니다.',
-          vars: [{ name: 's1', tag: '이동됨', cls: 'dead' }, { name: 's2', tag: '소유', cls: 'own' }],
-          error: 'error[E0382]: borrow of moved value: `s1`\n  --> src/main.rs:4:20\n   |\n2  |     let s1 = String::from("ferris");\n   |         -- move occurs because `s1` has type `String`\n3  |     let s2 = s1;\n   |              -- value moved here\n4  |     println!("{}", s1);\n   |                    ^^ value borrowed here after move' },
-        { line: 5, note: '해결책 두 가지: s1.clone()으로 힙까지 복사하거나, s2에 &s1을 넘겨 빌리게 합니다.',
-          vars: [{ name: 's1', tag: '이동됨', cls: 'dead' }, { name: 's2', tag: '소유', cls: 'own' }] }
-      ]
-    },
-    {
-      id: 'clone',
-      tab: 'clone',
-      title: '명시적 깊은 복사',
-      code: [
-        'fn main() {',
-        '    let s1 = String::from("ferris");',
-        '    let s2 = s1.clone();',
-        '    println!("{} {}", s1, s2);',
-        '}'
-      ],
-      steps: [
-        { line: 2, note: 's1이 힙 버퍼를 소유합니다.',
-          vars: [{ name: 's1', tag: '소유', cls: 'own' }] },
-        { line: 3, note: 'clone()은 힙 데이터를 새로 할당해 복사합니다. 이제 소유자가 둘이고, 비용도 둘입니다.',
-          vars: [{ name: 's1', tag: '소유', cls: 'own' }, { name: 's2', tag: '소유', cls: 'own' }] },
-        { line: 4, note: '둘 다 유효하므로 둘 다 읽을 수 있습니다. 복사 비용을 지불했기 때문에 가능한 일입니다.' }
-      ]
-    },
-    {
-      id: 'copy',
-      tab: 'Copy',
-      title: '스택 값은 복사된다',
-      code: [
-        'fn main() {',
-        '    let x = 5;',
-        '    let y = x;',
-        '    println!("{} {}", x, y);',
-        '}'
-      ],
-      steps: [
-        { line: 2, note: 'i32는 Copy 트레이트를 구현합니다. 힙 자원이 없으므로 비트 단위 복사로 충분합니다.',
-          vars: [{ name: 'x', tag: '복사 가능', cls: 'own' }] },
-        { line: 3, note: '대입 후에도 x는 유효합니다. 이동이 아니라 복사이기 때문입니다.',
-          vars: [{ name: 'x', tag: '복사 가능', cls: 'own' }, { name: 'y', tag: '복사 가능', cls: 'own' }] },
-        { line: 4, note: 'String에 같은 코드를 쓰면 이동이 되어 x를 못 씁니다. 차이는 힙 소유 여부입니다.' }
-      ]
-    },
-    {
-      id: 'shared',
-      tab: '공유 대여',
-      title: '읽기 참조는 여러 개',
-      code: [
-        'fn main() {',
-        '    let s = String::from("ferris");',
-        '    let a = &s;',
-        '    let b = &s;',
-        '    println!("{} {}", a, b);',
-        '}'
-      ],
-      steps: [
-        { line: 2, note: 's가 소유합니다.',
-          vars: [{ name: 's', tag: '소유', cls: 'own' }] },
-        { line: 3, note: '&s는 소유권을 넘기지 않고 빌립니다. 읽기 전용 참조입니다.',
-          vars: [{ name: 's', tag: '소유', cls: 'own' }, { name: 'a', tag: '공유 &', cls: 'shared' }] },
-        { line: 4, note: '공유 참조는 동시에 여러 개 있어도 안전합니다. 아무도 값을 바꾸지 않기 때문입니다.',
-          vars: [{ name: 's', tag: '소유', cls: 'own' }, { name: 'a', tag: '공유 &', cls: 'shared' }, { name: 'b', tag: '공유 &', cls: 'shared' }] }
-      ]
-    },
-    {
-      id: 'conflict',
-      tab: '충돌',
-      title: '가변 참조와 공유 참조의 공존 금지',
-      code: [
-        'fn main() {',
-        '    let mut s = String::from("ferris");',
-        '    let r1 = &mut s;',
-        '    let r2 = &s;',
-        '    println!("{} {}", r1, r2);',
-        '}'
-      ],
-      steps: [
-        { line: 2, note: '가변으로 선언했으므로 &mut s가 가능합니다.',
-          vars: [{ name: 's', tag: '소유 (mut)', cls: 'own' }] },
-        { line: 3, note: 'r1이 s를 가변으로 빌립니다. 이 동안 s는 아무도 읽을 수 없습니다.',
-          vars: [{ name: 's', tag: '대여 중', cls: 'shared' }, { name: 'r1', tag: '가변 &mut', cls: 'mut' }] },
-        { line: 4, note: '가변 대여가 살아 있는데 공유 대여를 시도했습니다.',
-          vars: [{ name: 's', tag: '대여 중', cls: 'shared' }, { name: 'r1', tag: '가변 &mut', cls: 'mut' }, { name: 'r2', tag: '공유 &', cls: 'shared' }],
-          error: 'error[E0502]: cannot borrow `s` as immutable because it is also borrowed as mutable\n  --> src/main.rs:4:14\n   |\n3  |     let r1 = &mut s;\n   |              ------ mutable borrow occurs here\n4  |     let r2 = &s;\n   |              ^^ immutable borrow occurs here\n5  |     println!("{} {}", r1, r2);\n   |                       -- mutable borrow later used here' },
-        { line: 5, note: '해결: r1을 마지막으로 쓴 뒤에 r2를 만들거나, 두 참조를 동시에 살리지 않게 순서를 바꿉니다.' }
-      ]
-    },
-    {
-      id: 'nll',
-      tab: 'NLL',
-      title: '대여는 마지막 사용에서 끝난다',
-      code: [
-        'fn main() {',
-        '    let mut s = String::from("ferris");',
-        '    let r = &s;',
-        '    println!("{}", r);',
-        '    s.push_str("!");',
-        '}'
-      ],
-      steps: [
-        { line: 3, note: 'r이 s를 공유 대여합니다.',
-          vars: [{ name: 's', tag: '소유 (mut)', cls: 'own' }, { name: 'r', tag: '공유 &', cls: 'shared' }] },
-        { line: 4, note: 'r의 마지막 사용입니다. 이 줄 뒤로 대여는 끝난 것으로 컴파일러가 봅니다(non-lexical lifetimes).',
-          vars: [{ name: 's', tag: '소유 (mut)', cls: 'own' }, { name: 'r', tag: '공유 &', cls: 'shared' }] },
-        { line: 5, note: '대여가 끝났으므로 가변 변경이 허용됩니다. 예전 렉시컬 수명 규칙에서는 이 코드가 거부됐습니다.',
-          vars: [{ name: 's', tag: '소유 (mut)', cls: 'own' }] }
-      ]
-    },
-    {
-      id: 'slice',
-      tab: '슬라이스',
-      title: '슬라이스는 원본을 빌린다',
-      code: [
-        'fn main() {',
-        '    let mut s = String::from("hello world");',
-        '    let w = &s[0..5];',
-        '    s.clear();',
-        '    println!("{}", w);',
-        '}'
-      ],
-      steps: [
-        { line: 3, note: 'w는 &str 슬라이스로, s의 바이트를 빌립니다.',
-          vars: [{ name: 's', tag: '소유 (mut)', cls: 'own' }, { name: 'w', tag: '공유 &str', cls: 'shared' }] },
-        { line: 4, note: 'clear()는 s를 가변으로 빌려야 합니다. w가 아직 살아 있으므로 충돌합니다.',
-          vars: [{ name: 's', tag: '대여 중', cls: 'shared' }, { name: 'w', tag: '공유 &str', cls: 'shared' }],
-          error: 'error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable\n  --> src/main.rs:4:5\n   |\n3  |     let w = &s[0..5];\n   |              - immutable borrow occurs here\n4  |     s.clear();\n   |     ^^^^^^^ mutable borrow occurs here\n5  |     println!("{}", w);\n   |                    - immutable borrow later used here' },
-        { line: 5, note: '해결: w를 먼저 사용해 출력한 뒤 clear()를 호출하거나, w를 String으로 복사합니다(w.to_string()).' }
-      ]
-    },
-    {
-      id: 'fnmove',
-      tab: '함수 인자',
-      title: '함수에 넘기면 소유권이 이동한다',
-      code: [
-        'fn takes(s: String) {',
-        '    println!("{}", s);',
-        '}',
-        '',
-        'fn main() {',
-        '    let s = String::from("ferris");',
-        '    takes(s);',
-        '    println!("{}", s);',
-        '}'
-      ],
-      steps: [
-        { line: 7, note: 'takes(s)에 값을 넘기면 소유권이 함수로 이동합니다.',
-          vars: [{ name: 's', tag: '소유', cls: 'own' }] },
-        { line: 8, note: '함수가 끝나며 s를 drop했으므로 원래 변수는 무효입니다.',
-          vars: [{ name: 's', tag: '이동됨', cls: 'dead' }],
-          error: 'error[E0382]: borrow of moved value: `s`\n  --> src/main.rs:8:20' },
-        { line: 8, note: '해결: fn takes(s: &str)로 받고 takes(&s)로 호출하면 빌리기만 합니다.' }
-      ]
-    }
-  ];
-
   const labCode = document.getElementById('lab-code');
   const labVars = document.getElementById('lab-vars');
   const labNote = document.getElementById('lab-note');
@@ -537,81 +381,6 @@
   });
 
   /* ------------------------------------------------------------------ quiz */
-  const QUIZ = [
-    {
-      q: 'String 값을 다른 변수에 그냥 대입하면 무슨 일이 일어나나요?',
-      opts: ['힙 데이터가 깊은 복사된다', '소유권이 이동하고 원래 변수는 무효가 된다', '두 변수가 같은 힙을 공유한다', '컴파일 오류가 나서 대입 자체가 불가능하다'],
-      a: 1,
-      why: 'String은 힙을 소유하므로 이동(move)입니다. 이동 후 원래 변수를 쓰면 E0382가 납니다.'
-    },
-    {
-      q: '공유 참조(&T)와 가변 참조(&mut T)에 대한 규칙으로 맞는 것은?',
-      opts: ['공유 참조는 하나만, 가변 참조는 여러 개 가능', '공유 참조는 여러 개, 가변 참조는 동시에 하나만', '둘 다 여러 개 가능하다', '둘 다 동시에 하나만 가능하다'],
-      a: 1,
-      why: '여러 읽기 또는 단 하나의 쓰기. 이 규칙이 데이터 경쟁을 컴파일 시점에 제거합니다.'
-    },
-    {
-      q: 'borrow checker가 런타임 비용 없이 동작할 수 있는 이유는?',
-      opts: ['가비지 컬렉터가 백그라운드에서 돌기 때문', '참조 규칙을 컴파일 시점에 검사하기 때문', '힙 대신 스택만 쓰기 때문', 'unsafe 블록이 자동 삽입되기 때문'],
-      a: 1,
-      why: '수명과 대여 규칙은 정적으로 검사됩니다. 런타임에는 아무 검사도 남지 않습니다.'
-    },
-    {
-      q: 'let w = &s[0..5]; 에서 w의 타입은?',
-      opts: ['String', '&String', '&str', '[u8; 5]'],
-      a: 2,
-      why: '문자열 슬라이스는 &str입니다. 원본 String의 바이트를 빌립니다.'
-    },
-    {
-      q: 'Copy와 Clone의 차이로 가장 정확한 것은?',
-      opts: ['둘 다 같은 동작이다', 'Copy는 암묵적 비트 복사, Clone은 명시적 호출이며 힙 복사가 가능하다', 'Copy는 힙을 복사하고 Clone은 스택만 복사한다', 'Clone은 unsafe에서만 쓸 수 있다'],
-      a: 1,
-      why: 'i32 같은 타입은 Copy라 대입만으로 복사됩니다. String은 Clone을 명시적으로 호출해야 합니다.'
-    },
-    {
-      q: 'Option<T>가 null보다 나은 이유는?',
-      opts: ['메모리를 덜 쓴다', '없을 수 있음을 타입으로 표현해 처리를 강제한다', '자동으로 0이 된다', 'panic을 막아준다'],
-      a: 1,
-      why: 'Option은 Some/None을 타입에 담습니다. match나 ?로 처리하지 않으면 컴파일이 막습니다.'
-    },
-    {
-      q: '? 연산자는 무엇을 하나요?',
-      opts: ['에러를 무시하고 계속 진행', 'Ok면 값을 꺼내고 Err면 호출자에게 조기 반환', 'panic!을 발생시킨다', 'Result를 Option으로 바꾼다'],
-      a: 1,
-      why: '?는 From을 이용해 에러 타입을 변환하면서 조기 반환합니다.'
-    },
-    {
-      q: 'iter()와 into_iter()의 차이는?',
-      opts: ['iter()는 소유권을 가져가고 into_iter()는 빌린다', 'iter()는 &T를, into_iter()는 T를 순회한다', '둘은 완전히 같다', 'into_iter()는 배열에서만 동작한다'],
-      a: 1,
-      why: 'iter()는 참조를 순회하고, into_iter()는 컬렉션을 소비해 원소를 이동합니다.'
-    },
-    {
-      q: 'Rc<T>를 쓰는 상황은?',
-      opts: ['여러 스레드가 동시에 소유할 때', '한 스레드 안에서 여러 소유자가 필요할 때', '힙 할당을 피하고 싶을 때', '컴파일 타임에 크기를 정할 때'],
-      a: 1,
-      why: 'Rc는 참조 카운팅이 스레드 안전하지 않습니다. 스레드 간에는 Arc를 씁니다.'
-    },
-    {
-      q: 'Arc<Mutex<T>> 조합의 목적은?',
-      opts: ['읽기 전용 공유', '스레드 간 공유 소유와 상호 배제', '컴파일 속도 향상', '메모리 누수 방지'],
-      a: 1,
-      why: 'Arc가 소유권을 공유하고 Mutex가 한 번에 하나만 접근하게 합니다.'
-    },
-    {
-      q: "fn f<'a>(x: &'a str) -> &'a str 에서 'a의 역할은?",
-      opts: ['문자열을 복사한다', '반환 참조가 입력만큼 유효함을 컴파일러에 알린다', '런타임에 수명을 검사한다', '힙에 할당한다'],
-      a: 1,
-      why: '라이프타임은 런타임 값이 아니라 컴파일러가 참조 관계를 검증하는 표식입니다.'
-    },
-    {
-      q: 'async fn이 호출되면 즉시 하는 일은?',
-      opts: ['끝까지 실행한다', 'Future를 반환하고, 폴링되어야 진행한다', '스레드를 새로 만든다', '에러를 반환한다'],
-      a: 1,
-      why: 'async fn은 상태 기계를 감싼 Future를 만듭니다. .await나 실행기가 폴링해야 진행됩니다.'
-    }
-  ];
-
   function renderQuestion(node) {
     const i = Number(node.dataset.i);
     const item = QUIZ[i];
@@ -628,7 +397,7 @@
           data-state="${st}">${esc(opt)}</button></li>`;
       }).join('')}</ul>
       ${answered ? `<p class="why ${chosen === item.a ? '' : 'bad'}">
-        ${chosen === item.a ? '정답.' : '오답.'} ${esc(item.why)}</p>` : ''}`;
+        ${chosen === item.a ? t('quiz.right') : t('quiz.wrong')} ${esc(item.why)}</p>` : ''}`;
   }
 
   const quizList = document.getElementById('quiz-list');
@@ -642,8 +411,8 @@
     const answered = Object.keys(state.quiz).length;
     const right = Object.entries(state.quiz).filter(([i, v]) => QUIZ[i] && v === QUIZ[i].a).length;
     document.getElementById('quiz-score').textContent = answered
-      ? `${right} / ${QUIZ.length} 정답 · ${answered}문항 응답`
-      : `0 / ${QUIZ.length} 정답`;
+      ? t('quiz.scorePartial', right, QUIZ.length, answered)
+      : t('quiz.score', 0, QUIZ.length);
   }
 
   quizList.addEventListener('click', (ev) => {
@@ -658,13 +427,78 @@
     updateScore();
   });
 
+  /* --------------------------------------------------------------- language */
+  const langBtns = [...document.querySelectorAll('.lang-btn')];
+
+  function applyStatic() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const value = t(el.getAttribute('data-i18n'));
+      if (value) el.textContent = value;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const value = t(el.getAttribute('data-i18n-html'));
+      if (value) el.innerHTML = value;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const value = t(el.getAttribute('data-i18n-aria'));
+      if (value) el.setAttribute('aria-label', value);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const value = t(el.getAttribute('data-i18n-placeholder'));
+      if (value) el.setAttribute('placeholder', value);
+    });
+    const meta = pack(lang).meta || {};
+    if (meta.title) document.title = meta.title;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc && meta.description) desc.content = meta.description;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle && meta.ogTitle) ogTitle.content = meta.ogTitle;
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && meta.ogDescription) ogDesc.content = meta.ogDescription;
+    const paceOut = document.getElementById('pace-out');
+    if (paceOut) paceOut.textContent = t('pace.value', state.pace);
+    const planPace = document.getElementById('plan-pace');
+    if (planPace) planPace.textContent = t('pace.value', state.pace);
+    const foot = document.querySelector('[data-i18n="ui.foot.left"]');
+    if (foot) foot.textContent = t('ui.foot.left', new Date().getFullYear());
+    langBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === lang)));
+  }
+
+  function applyLang(code, persist) {
+    lang = LANGS.includes(code) ? code : 'ko';
+    root.lang = HTML_LANG[lang];
+    LAB = pack(lang).lab || pack('ko').lab || [];
+    QUIZ = pack(lang).quiz || pack('ko').quiz || [];
+    applyStatic();
+    paintTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+    railChapters.innerHTML = '';
+    chapterNodes.clear();
+    buildRail();
+    buildQuiz();
+    buildLabTabs();
+    renderLab();
+    updateAll();
+    const stamp = document.getElementById('stamp');
+    if (stamp && BOOK.source) stamp.textContent = BOOK.source.fetched;
+    if (persist) { try { store.setItem(LANG_KEY, lang); } catch (e) {} }
+  }
+
+  langBtns.forEach((btn) => btn.addEventListener('click', () => {
+    labIndex = 0;
+    stepIndex = 0;
+    applyLang(btn.getAttribute('data-lang'), true);
+  }));
+
   /* ------------------------------------------------------------------ boot */
   try {
-  buildRail();
-  buildQuiz();
-  buildLabTabs();
-  renderLab();
-  updateAll();
+  const savedLang = (() => { try { return store.getItem(LANG_KEY); } catch (e) { return null; } })();
+  const navLang = (navigator.language || 'ko').toLowerCase();
+  const initialLang = LANGS.includes(savedLang) ? savedLang
+    : navLang.startsWith('zh') ? 'zh'
+    : navLang.startsWith('ja') ? 'ja'
+    : navLang.startsWith('en') ? 'en'
+    : 'ko';
+  applyLang(initialLang, false);
 
   // Open the chapter that holds the next unread unit.
   const next = units.find((u) => !isDone(u));
@@ -676,7 +510,6 @@
     }
   }
 
-  document.getElementById('year').textContent = new Date().getFullYear();
   document.getElementById('stamp').textContent = BOOK.source.fetched;
   } catch (e) {
     window.__err = String(e) + '\n' + (e && e.stack);

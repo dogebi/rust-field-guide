@@ -118,9 +118,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .gauges { display: flex; gap: 34px; }
 .gauge span {
   display: block;
-  font: 600 10px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 600 10.5px/1 var(--sans);
+  letter-spacing: 0.04em;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -160,9 +159,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   margin-bottom: 18px;
 }
 .panel h2 {
-  font: 600 10px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 600 10.5px/1 var(--sans);
+  letter-spacing: 0.04em;
   color: var(--muted);
   margin: 0 0 12px;
 }
@@ -226,7 +224,7 @@ input[type="search"]::placeholder { color: var(--off); }
 }
 .sections label { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); cursor: pointer; }
 .sections label.done { color: var(--muted); text-decoration: line-through; }
-.sections .link { font-size: 11px; font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+.sections .link { font-size: 11px; font-family: var(--sans); color: var(--muted); white-space: nowrap; }
 .sections .link:hover { color: var(--rust); }
 
 /* ------------------------------------------------------------------ content */
@@ -241,7 +239,7 @@ section.block { margin-bottom: 58px; scroll-margin-top: 24px; }
   margin-bottom: 20px;
 }
 .block-head h2 { font: 400 26px/1.1 var(--serif); margin: 0; letter-spacing: -0.01em; }
-.block-head .note { font: 11px var(--mono); color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.block-head .note { font: 11.5px var(--sans); color: var(--muted); letter-spacing: 0.02em; }
 
 /* today */
 .today { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.9fr); gap: 30px; }
@@ -260,7 +258,7 @@ section.block { margin-bottom: 58px; scroll-margin-top: 24px; }
 .today-list .t-min { font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
 .today-empty { border: 1px solid var(--rule); padding: 18px; background: var(--green-soft); }
 .plan-card { border-left: 2px solid var(--rust); padding-left: 18px; }
-.plan-card h3 { font: 600 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.plan-card h3 { font: 600 11px var(--sans); letter-spacing: 0.02em; color: var(--muted); margin: 0 0 10px; }
 .plan-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13px; }
 .plan-card dt { color: var(--muted); }
 .plan-card dd { margin: 0; font-variant-numeric: tabular-nums; }
@@ -294,7 +292,7 @@ section.block { margin-bottom: 58px; scroll-margin-top: 24px; }
 .lab-code .row.active { background: var(--code-row); }
 .lab-code .row.err { background: var(--err-bg); }
 .lab-state { padding: 16px; }
-.lab-state h4 { font: 600 10px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.lab-state h4 { font: 600 10.5px var(--sans); letter-spacing: 0.02em; color: var(--muted); margin: 0 0 10px; }
 .vars { list-style: none; margin: 0 0 14px; padding: 0; }
 .vars li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dotted var(--rule); font: 12px var(--mono); }
 .vars .v-name { color: var(--ink); }
