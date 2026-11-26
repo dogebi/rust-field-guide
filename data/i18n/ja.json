@@ -40,7 +40,7 @@
   "plan.volume": "読む分量",
   "plan.volumeValue": "__PAGES__ ページ · __WORDS__ 語",
   "plan.units": "単元",
-  "plan.unitsValue": "__UNITS__個（章・付録 __CHAPTERS__個）",
+  "plan.unitsValue": "__UNITS__単元（章・付録 __CHAPTERS__個）",
   "plan.total": "総分量",
   "plan.totalValue": "__HOURS__ 時間",
   "plan.pace": "1日",
